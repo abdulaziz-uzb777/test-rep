@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Darslar ro'yxati</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .lesson {
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f9f9f9;
+        }
+        .lesson-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Darslar ro‘yxati</h2>
+    <div id="lessons-container">Yuklanmoqda...</div>
+
+    <!-- JS faylni ulaymiz -->
+    <script>
+        function loadLessons() {
+    fetch('http://127.0.0.1:8000/api/lessons/')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('lessons-container');
+            container.innerHTML = ""; 
+
+            if (data.length === 0) {
+                container.innerHTML = "Hozircha darslar yo‘q.";
+                return;
+            }
+
+            data.forEach(item => {
+                const div = document.createElement('div');
+                div.classList.add('lesson');
+
+                div.innerHTML = `
+                    <div class="lesson-title">${item.lesson}</div>
+                    <strong>Boshlanish:</strong> ${item.time} <br>
+                    <strong>Tugash:</strong> ${item.end} <br>
+                    <small>ID: ${item.id}</small>
+                `;
+
+                container.appendChild(div);
+            });
+        })
+        .catch(error => {
+            document.getElementById('lessons-container').innerText = "Xatolik yuz berdi!";
+            console.error('Error fetching lessons:', error);
+        });
+}
+
+// Sahifa yuklanganda avtomatik ishlaydi
+loadLessons();
+
+    </script>
+
+</body>
+</html>
